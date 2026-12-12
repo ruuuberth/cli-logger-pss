@@ -9,7 +9,8 @@ Este repositorio prioriza la app nativa de replay logger en `native_app/`.
 - Base de desarrollo: `develop`
 - Base de release: `main`
 - PRs nativos: hacia `develop`
-- Sin GitHub branch protection activa: no se permite push directo a `develop` ni `main` (regla operativa obligatoria).
+- Branch protection: `develop` tiene required checks (`Pytest (Linux)` + `Gitleaks Scan`, `strict: true`); `main` no está protegido. En ambos casos el push directo **no** está bloqueado, así que la prohibición de pushear a `develop`/`main` sigue siendo regla operativa obligatoria.
+- Si un PR a `develop` pide "Update branch": `git fetch origin && git merge origin/develop && git push` en la rama feature (issue #57).
 
 ## Branch naming
 
@@ -48,9 +49,13 @@ Este repositorio prioriza la app nativa de replay logger en `native_app/`.
    - `git push origin vMAJOR.MINOR.PATCH`
 3. Verificar assets y checksums en GitHub Releases.
 
-## Protocolo temporal (repo privado sin branch protection)
+## Gobernanza
 
-Mientras no exista GitHub Pro/Team en este repo privado, aplica el protocolo temporal:
+El repo es **público**. `develop` ya tiene branch protection nativa (required
+checks `Pytest (Linux)` + `Gitleaks Scan`, `strict: true`); `main` sigue sin
+proteger y ninguna rama bloquea el push directo.
+
+Mientras eso no cambie, aplica el protocolo temporal para lo que GitHub no aplica:
 
 - Documento oficial: `docs/TEMP_GOVERNANCE_PROTOCOL.md`
 - Regla clave: todo cambio entra por PR.

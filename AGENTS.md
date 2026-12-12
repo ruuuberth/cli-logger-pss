@@ -150,13 +150,36 @@ Logging (OS env vars, read by `core/logging_setup.py`): `APP_LOG_PATH` overrides
 
 ---
 
-## Branching (no branch protection — enforced by process)
+## Branching (process-enforced; partial GitHub protection)
 
 - `develop` = integration branch
 - `main` = stable releases
 - All changes via PR to `develop`
 - Stable release: PR `develop → main` → tag `vX.Y.Z` on `main`
 - See `docs/TEMP_GOVERNANCE_PROTOCOL.md` for full rules
+
+### Branch protection state (verified 2026-12-11 via `gh api`)
+
+| Branch | Required status checks | Strict | Notes |
+|---|---|---|---|
+| `develop` | `Pytest (Linux)`, `Gitleaks Scan` | **yes** (`strict: true`) | No required PR reviews, no linear history, `enforce_admins: false` — the owner can bypass checks |
+| `main` | none | — | **Unprotected**: direct push is not blocked |
+
+Repo visibility: **public**.
+
+### "Update branch" is expected, not a bug
+
+`strict: true` requires a PR head to contain the latest `develop`, so GitHub shows "This branch is out-of-date with the base branch" whenever `develop` has advanced since the branch was cut. Resolve it on the feature branch, never by rebasing/force-pushing shared work:
+
+```bash
+git fetch origin
+git merge origin/develop
+git push
+```
+
+### What the temporary governance protocol still covers
+
+`docs/TEMP_GOVERNANCE_PROTOCOL.md` remains in force for the parts GitHub does **not** enforce: no direct push (not blocked on either branch), PR reviews/approvals, and `main`'s missing protection entirely.
 
 ---
 

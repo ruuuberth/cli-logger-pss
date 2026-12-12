@@ -196,5 +196,5 @@ Operación rápida:
 3. Release estable: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 4. Verificar descarga: comparar hash local contra `SHA256SUMS.txt`.
 
-Gobernanza temporal (repo privado sin branch protection):
+Gobernanza (`develop` protegida con required checks + strict; `main` sin proteger):
 - ver `../docs/TEMP_GOVERNANCE_PROTOCOL.md`

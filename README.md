@@ -136,14 +136,18 @@ Los ZIPs incluyen runtime de mitmproxy y `THIRD_PARTY_NOTICES.txt`.
 
 ## Flujo de ramas
 
-- `develop`: rama de desarrollo e integración.
-- `main`: rama de producción estable.
+- `develop`: rama de desarrollo e integración. Protegida con required checks (`Pytest (Linux)` + `Gitleaks Scan`, `strict: true`).
+- `main`: rama de producción estable. **Sin protección**: el merge por PR es regla de proceso, no de la máquina.
 - Features/fixes normales: PR hacia `develop`.
 - Publicación estable: merge controlado a `main` y tag `v*`.
+
+Si GitHub muestra "This branch is out-of-date with the base branch", hay que
+alinear la rama feature (`git merge origin/develop`) porque `develop` usa
+`strict: true`. Ver "Rama desactualizada" en el protocolo de gobernanza.
 
 ## Documentacion relacionada
 
 - `native_app/README.md` (detalle tecnico del modulo nativo)
 - `docs/CODEBASE_ONBOARDING.md`
-- `docs/TEMP_GOVERNANCE_PROTOCOL.md` (protocolo temporal sin branch protection)
+- `docs/TEMP_GOVERNANCE_PROTOCOL.md` (gobernanza; parcialmente cubierta ya por branch protection en `develop`)
 - `CONTRIBUTING.md`

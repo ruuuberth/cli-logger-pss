@@ -133,4 +133,4 @@ Capture is scoped by `API_FLOW_CAPTURE_HOST_ALLOWLIST` / `API_FLOW_CAPTURE_PATH_
 - **No GUI**: legacy Qt UI was removed; CLI-only via Rich plus optional Textual TUI. Don't resurrect Qt references.
 - **Tests**: run from `native_app/`; fixtures use `tmp_path` and mock `ApiFlowRepository`.
 - **Before a PR**: run both ruff commands — CI enforces them on both OSes.
-- **Branching** (process, not branch protection): `develop` = integration, `main` = stable; all changes via PR to `develop`; stable release = PR `develop → main` → tag `vX.Y.Z` on `main`. See `docs/TEMP_GOVERNANCE_PROTOCOL.md`.
+- **Branching**: `develop` = integration (protected: required checks `Pytest (Linux)` + `Gitleaks Scan`, `strict: true`; the owner can bypass them since `enforce_admins` is off), `main` = stable but **unprotected**; all changes via PR to `develop`; stable release = PR `develop → main` → tag `vX.Y.Z` on `main`. The "no direct push" rule is process-only on both branches. If GitHub shows "Update branch", run `git merge origin/develop` on the feature branch and push (issue #57). See `docs/TEMP_GOVERNANCE_PROTOCOL.md`.
