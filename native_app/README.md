@@ -121,8 +121,12 @@ Variables de entorno útiles para reportes (ejemplos en `.env.example`):
 ## DB local
 
 Con `.env.example`:
-- URL: `sqlite:///./pss_logger_dev.db`
-- archivo: `native_app/pss_logger_dev.db`
+- URL: `sqlite:///./pss_logger.db`
+- archivo: `native_app/pss_logger.db`
+
+Sin `.env`, `configure_environment()` usa `~/.pss_logger/pss_logger.db` y el log
+queda en el mismo directorio (`app/core/logging_setup.py`), salvo que
+`APP_LOG_PATH` indique otra ruta.
 
 ## Migración de historico
 
@@ -168,8 +172,9 @@ Cada ZIP incluye:
 
 Workflows:
 - `Native Tests` (`.github/workflows/native-tests.yml`):
-  - corre en `PR` a `develop` (y manual)
-  - ejecuta la suite pytest en Linux (liviano, sin builds PyInstaller)
+  - corre en `PR` y push a `develop`
+  - ruff (check + format) y suite pytest en **Linux y Windows** (liviano, sin builds PyInstaller)
+  - el job Linux es el `Pytest (Linux)` exigido por la protección de `develop`, junto a `Gitleaks Scan`
 - `Native Build` (`.github/workflows/native-build.yml`):
   - corre en `PR` a `main` (y manual)
   - compila Linux + Windows
@@ -192,7 +197,7 @@ Firma opcional:
 
 Operación rápida:
 1. CI: abrir PR hacia `develop` o `main`.
-2. Pre-release: push a `develop`.
+2. Pre-release: **no disponible** — el workflow está deshabilitado, no hay canal `develop-latest`.
 3. Release estable: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 4. Verificar descarga: comparar hash local contra `SHA256SUMS.txt`.
 

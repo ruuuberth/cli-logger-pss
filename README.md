@@ -69,9 +69,11 @@ Ejemplo: `API_FLOW_IGNORE_HOSTS=["host1","host2"]`
 
 ## Logs en produccion
 
-La app escribe logs en el mismo directorio de la base de datos local:
+La app escribe el log junto a la base de datos local:
 
-- Linux: `~/.pss_logger/pss_logger.log`
+- Sin configurar: `native_app/pss_logger.log` (junto a `pss_logger.db`)
+- Con `DATABASE_URL` apuntando a `~/.pss_logger/pss_logger.db` (default de `configure_environment()`), el log queda en `~/.pss_logger/pss_logger.log`
+- `APP_LOG_PATH` sobreescribe la ruta completa en cualquier caso
 
 Cada arranque registra el build activo (`version`, `git_sha`, `build_time`) en el log (`event=build_info`) para que soporte pueda confirmar exactamente que ZIP se esta ejecutando.
 
@@ -91,7 +93,7 @@ Si se ejecuta purge de secretos con reescritura de historial:
 
 ## Datos que guarda
 
-Base SQLite local (`native_app/pss_logger_dev.db` o `native_app/pss_logger.db`):
+Base SQLite en `~/.pss_logger/pss_logger.db` (default de `configure_environment()`), o `native_app/pss_logger.db` si corres con el `DATABASE_URL` de `.env.example`:
 
 - `api_flow_events`
 - `battle_replays_normalized`
@@ -123,7 +125,7 @@ Salida principal:
 
 ## Publicación automática de binarios
 
-- PR a `develop`: corre la suite pytest (`native-tests.yml`, Linux).
+- PR a `develop` (o push a él): ruff (check + format) y la suite pytest en **Linux y Windows** (`native-tests.yml`).
 - PR a `main`: compila Linux + Windows (`native-build.yml`) y sube ZIP portable de CI.
 - PR/push a `develop` o `main`: corre el secret scan (gitleaks).
 - Push de tag `v*`: crea release estable con ZIPs Linux/Windows + `SHA256SUMS.txt`.
