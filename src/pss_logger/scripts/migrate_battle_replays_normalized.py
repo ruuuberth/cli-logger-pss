@@ -8,8 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-# E402: must follow the sys.path insert above, so the script runs standalone
-from pss_logger.models.database import (  # noqa: E402
+from pss_logger.models.database import (  # noqa: E402  # standalone: sys.path first
     ensure_sqlite_indexes,
     ensure_sqlite_schema,
 )
