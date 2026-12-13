@@ -5,9 +5,9 @@ __pycache__/
 *.pyd
 
 # Native app generated files
-native_app/reports/
-native_app/logs/
-native_app/*.db
+reports/
+logs/
+*.db
 tmp_reports/
 .Python
 env/

@@ -5,7 +5,7 @@ on:
     branches:
       - develop
     paths:
-      - 'native_app/**'
+      - 'src/pss_logger/**'
       - '.github/workflows/**'
       - '.env.example'
   workflow_dispatch:
@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 30
     defaults:
       run:
-        working-directory: native_app
+        working-directory: src/pss_logger
 
     steps:
       - name: Checkout
@@ -36,8 +36,8 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
           cache-dependency-path: |
-            native_app/pyproject.toml
-            native_app/requirements.txt
+            src/pss_logger/pyproject.toml
+            src/pss_logger/requirements.txt
 
       - name: Install build dependencies
         run: |
@@ -70,7 +70,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: pss-logger-native-linux
-          path: native_app/dist/pss-logger-native-linux-portable.zip
+          path: src/pss_logger/dist/pss-logger-native-linux-portable.zip
           if-no-files-found: error
 
   build-windows:
@@ -80,7 +80,7 @@ jobs:
     defaults:
       run:
         shell: pwsh
-        working-directory: native_app
+        working-directory: src/pss_logger
 
     steps:
       - name: Checkout
@@ -92,8 +92,8 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
           cache-dependency-path: |
-            native_app/pyproject.toml
-            native_app/requirements.txt
+            src/pss_logger/pyproject.toml
+            src/pss_logger/requirements.txt
 
       - name: Download standalone mitmproxy (windows)
         env:
@@ -118,7 +118,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: pss-logger-native-windows
-          path: native_app/dist/pss-logger-native-windows-portable.zip
+          path: src/pss_logger/dist/pss-logger-native-windows-portable.zip
           if-no-files-found: error
 
   publish-prerelease:

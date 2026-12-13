@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pss-logger-native"
+version = "0.4.0"
+description = "CLI application for PixelStarships Logger with XLSX reporting"
+requires-python = ">=3.11"
+dependencies = [
+  "mitmproxy==11.0.2",
+  "sqlalchemy==2.0.38",
+  "pydantic==2.10.6",
+  "pydantic-settings==2.7.1",
+  "python-dotenv==1.0.0",
+  "psutil>=5.9.0",
+  "rich>=13.0.0",
+  "textual>=8.2.0,<9",
+  "openpyxl>=3.0.0",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff==0.17.1"]
+
+[project.scripts]
+pss-native = "pss_logger.main:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pss_logger*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+ignore = []
+
+[tool.ruff.lint.isort]
+known-first-party = ["pss_logger"]

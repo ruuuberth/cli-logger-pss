@@ -2,7 +2,7 @@
 * @ruuuberth
 
 # Native app core
-/native_app/** @ruuuberth
+/src/pss_logger/** @ruuuberth
 
 # CI/CD workflows
 /.github/workflows/** @ruuuberth

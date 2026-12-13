@@ -2,25 +2,25 @@
 
 ## Arquitectura
 
-- Entry point: `native_app/app/main.py`
-- Menú CLI (Rich): `native_app/app/cli/cli_manager.py` (9 comandos)
-- Comandos concretos: `native_app/app/cli/concrete_commands.py`
-- Wrappers de servicios para la CLI: `native_app/app/cli/cli_services.py`
-- TUI Textual (`--tui`): `native_app/app/tui/app.py` (dashboard + explorador) y `native_app/app/tui/screens.py` (detalle). Solo renderiza: reutiliza `cli_services` y `ApiFlowRuntime`, sin lógica de negocio propia.
-- Captura runtime: `native_app/app/services/api_flow_capture.py`
-- Coordinador runtime del flujo: `native_app/app/services/api_flow_runtime.py`
-- Daemon de captura en background: `native_app/app/daemon_manager.py`
-- Servicio de listado/paginación: `native_app/app/services/api_flow_list_service.py`
-- Cache de detalle de batalla: `native_app/app/services/battle_detail_cache.py`
-- Métricas ligeras de rendimiento: `native_app/app/services/perf_metrics.py`
-- Monitor de recursos del sistema: `native_app/app/services/process_resource_monitor.py`
-- Addon mitm: `native_app/app/services/mitm_api_flow_addon.py`
-- Persistencia/normalización: `native_app/app/services/api_flow_storage.py`
-- Configuración: `native_app/app/core/config.py`
-- Modelos DB: `native_app/app/models/pss_models.py`
-- Resolución de catálogos del juego (Data/Prod): `native_app/app/services/catalogo.py`
+- Entry point: `src/pss_logger/pss_logger/main.py`
+- Menú CLI (Rich): `src/pss_logger/pss_logger/cli/cli_manager.py` (9 comandos)
+- Comandos concretos: `src/pss_logger/pss_logger/cli/concrete_commands.py`
+- Wrappers de servicios para la CLI: `src/pss_logger/pss_logger/cli/cli_services.py`
+- TUI Textual (`--tui`): `src/pss_logger/pss_logger/tui/app.py` (dashboard + explorador) y `src/pss_logger/pss_logger/tui/screens.py` (detalle). Solo renderiza: reutiliza `cli_services` y `ApiFlowRuntime`, sin lógica de negocio propia.
+- Captura runtime: `src/pss_logger/pss_logger/services/api_flow_capture.py`
+- Coordinador runtime del flujo: `src/pss_logger/pss_logger/services/api_flow_runtime.py`
+- Daemon de captura en background: `src/pss_logger/pss_logger/daemon_manager.py`
+- Servicio de listado/paginación: `src/pss_logger/pss_logger/services/api_flow_list_service.py`
+- Cache de detalle de batalla: `src/pss_logger/pss_logger/services/battle_detail_cache.py`
+- Métricas ligeras de rendimiento: `src/pss_logger/pss_logger/services/perf_metrics.py`
+- Monitor de recursos del sistema: `src/pss_logger/pss_logger/services/process_resource_monitor.py`
+- Addon mitm: `src/pss_logger/pss_logger/services/mitm_api_flow_addon.py`
+- Persistencia/normalización: `src/pss_logger/pss_logger/services/api_flow_storage.py`
+- Configuración: `src/pss_logger/pss_logger/core/config.py`
+- Modelos DB: `src/pss_logger/pss_logger/models/pss_models.py`
+- Resolución de catálogos del juego (Data/Prod): `src/pss_logger/pss_logger/services/catalogo.py`
 - Inspectores de batalla/salas/tripulación: `battle_inspector_resolver.py`, `room_item_mapping.py`, `character_inspector_resolver.py` (en `services/`)
-- Reporting: `native_app/app/reporting/` (XLSX/CSV/JSON)
+- Reporting: `src/pss_logger/pss_logger/reporting/` (XLSX/CSV/JSON)
 
 > **Nota histórica**: la UI Qt fue eliminada. No existe `app/ui/` — toda interacción es por consola (Rich). Los servicios que alimentaban la UI siguen vivos, consumidos por la CLI: `battle_detail_cache` y `perf_metrics` desde `api_flow_list_service`; `process_resource_monitor` desde el Monitor de Sistema (`concrete_commands`); `room_item_mapping` y `character_inspector_resolver` desde `cli_services` (inspectores).
 
@@ -69,7 +69,7 @@
 ## Inspectores CLI
 
 - `Inspector de Tripulante` (4) y `Inspector de Salas` (5) usan `character_inspector_resolver` / `room_item_mapping` sobre las tablas normalizadas.
-- Las acciones `SetItem` se resuelven con el mapping manual por sala en `native_app/app/resources/room_item_slot_mappings.json`, usando nombres canónicos del catálogo de items e ignorando nivel.
+- Las acciones `SetItem` se resuelven con el mapping manual por sala en `src/pss_logger/pss_logger/resources/room_item_slot_mappings.json`, usando nombres canónicos del catálogo de items e ignorando nivel.
 - El inspector de tripulación usa `CharacterActionsNormalized` y `CharacterItemsNormalized` dentro de `battle_replay_characters.character_attributes_json` para renderizar IA, equipo y stats limpias sin exponer el JSON crudo.
 - `Inspector de Batalla` (6) imprime el detalle del replay por clave-valor tras sincronizar eventos pendientes (`runtime.flush_pending()`); no existe capa de exportación JSON: `battle_inspector_exporter.py` fue eliminado en #33 (código muerto desde que el merge `e7656b3` perdió su cableado en la CLI). Si se quiere recuperar el render rico, la wiring original está preservada en el commit `aa738a8`.
 
@@ -82,7 +82,7 @@
 ## Comandos
 
 ```bash
-cd native_app
+cd src/pss_logger
 .venv/bin/python -m pytest -q          # suite completa (~4s)
 python -m app.main                     # arranca la CLI
 pss-native                             # entry point instalado

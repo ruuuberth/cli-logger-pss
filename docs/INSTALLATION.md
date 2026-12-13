@@ -10,17 +10,17 @@
 ```bash
 git clone <repository-url>
 cd cli-logger-pss
-cd native_app
+cd src/pss_logger
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
-cp ../.env.example .env
+cp .env.example .env
 ```
 
 ## Ejecutar
 
 ```bash
-cd native_app
+cd src/pss_logger
 source .venv/bin/activate
 pss-native
 ```
