@@ -11,7 +11,11 @@ from typing import Any
 from rich.console import Console
 from rich.table import Table
 
-from pss_logger.cli.cli_services import ApiFlowCliService, CharacterCliService, RoomCliService
+from pss_logger.cli.cli_services import (
+    ApiFlowCliService,
+    CharacterCliService,
+    RoomCliService,
+)
 from pss_logger.cli.commands import CliCommand
 from pss_logger.cli.utils import (
     clear_console,
@@ -29,7 +33,10 @@ from pss_logger.reporting.report_generator import (
     JsonReportGenerator,
     ReportConfig,
 )
-from pss_logger.reporting.report_templates import BattleReplayTemplate, H2HReportTemplate
+from pss_logger.reporting.report_templates import (
+    BattleReplayTemplate,
+    H2HReportTemplate,
+)
 from pss_logger.services.api_flow_runtime import ApiFlowRuntime
 from pss_logger.services.process_resource_monitor import ProcessResourceMonitor
 

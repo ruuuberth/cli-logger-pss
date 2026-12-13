@@ -24,7 +24,11 @@ from textual.widgets import (
     TabPane,
 )
 
-from pss_logger.cli.cli_services import ApiFlowCliService, CharacterCliService, RoomCliService
+from pss_logger.cli.cli_services import (
+    ApiFlowCliService,
+    CharacterCliService,
+    RoomCliService,
+)
 from pss_logger.services.api_flow_runtime import ApiFlowRuntime
 
 PAGE_SIZE = 20

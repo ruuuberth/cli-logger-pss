@@ -18,7 +18,9 @@ def _copy_file(src: Path, dst: Path) -> None:
     shutil.copy2(src, dst)
 
 
-def _bundle_mitmproxy(target_dir: Path, bundle_dir: Path | None, fallback_binary: str | None) -> bool:
+def _bundle_mitmproxy(
+    target_dir: Path, bundle_dir: Path | None, fallback_binary: str | None
+) -> bool:
     mitmproxy_dst = target_dir / "third_party" / "mitmproxy"
     mitmproxy_dst.mkdir(parents=True, exist_ok=True)
 
@@ -57,18 +59,28 @@ def main() -> int:
     native_root = Path(__file__).resolve().parents[1]
     output_dir = (native_root / args.output_dir).resolve()
     app_binary = Path(args.app_binary).resolve()
-    bundle_dir = Path(args.mitmproxy_bundle_dir).resolve() if args.mitmproxy_bundle_dir else None
+    bundle_dir = (
+        Path(args.mitmproxy_bundle_dir).resolve() if args.mitmproxy_bundle_dir else None
+    )
 
-    package_name = "pss-logger-native-windows" if args.platform == "windows" else "pss-logger-native-linux"
+    package_name = (
+        "pss-logger-native-windows"
+        if args.platform == "windows"
+        else "pss-logger-native-linux"
+    )
     package_root = output_dir / package_name
     if package_root.exists():
         shutil.rmtree(package_root)
     package_root.mkdir(parents=True, exist_ok=True)
 
-    binary_name = "pss-logger-native.exe" if args.platform == "windows" else "pss-logger-native"
+    binary_name = (
+        "pss-logger-native.exe" if args.platform == "windows" else "pss-logger-native"
+    )
     _copy_file(app_binary, package_root / binary_name)
 
-    bundled = _bundle_mitmproxy(package_root, bundle_dir, args.mitmproxy_fallback_binary)
+    bundled = _bundle_mitmproxy(
+        package_root, bundle_dir, args.mitmproxy_fallback_binary
+    )
     if args.platform != "windows":
         app_out = package_root / binary_name
         os.chmod(app_out, app_out.stat().st_mode | 0o111)
@@ -83,12 +95,18 @@ def main() -> int:
     if runtime_src.exists():
         _copy_file(runtime_src, package_root / "README_RUNTIME.txt")
 
-    zip_name = "pss-logger-native-windows-portable.zip" if args.platform == "windows" else "pss-logger-native-linux-portable.zip"
+    zip_name = (
+        "pss-logger-native-windows-portable.zip"
+        if args.platform == "windows"
+        else "pss-logger-native-linux-portable.zip"
+    )
     zip_path = output_dir / zip_name
     _zip_dir(package_root, zip_path)
 
     if not bundled:
-        print("WARNING: mitmproxy binary was not bundled. Portable package will not capture until mitmdump is available.")
+        print(
+            "WARNING: mitmproxy binary was not bundled. Portable package will not capture until mitmdump is available."
+        )
 
     print(str(zip_path))
     return 0

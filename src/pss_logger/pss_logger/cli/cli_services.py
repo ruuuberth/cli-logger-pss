@@ -209,7 +209,9 @@ class RoomCliService:
         self.catalogo = catalogo
 
     def _resolvers(self):
-        from pss_logger.services.battle_inspector_resolver import BattleInspectorResolver
+        from pss_logger.services.battle_inspector_resolver import (
+            BattleInspectorResolver,
+        )
         from pss_logger.services.room_item_mapping import RoomItemMappingResolver
 
         return (

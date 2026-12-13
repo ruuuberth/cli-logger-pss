@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import os
 
-from pss_logger.services.process_resource_monitor import ProcessResourceMonitor, ProcessUsage
+from pss_logger.services.process_resource_monitor import (
+    ProcessResourceMonitor,
+    ProcessUsage,
+)
 
 
 def test_read_usage_none_returns_none() -> None:

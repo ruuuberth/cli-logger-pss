@@ -47,7 +47,8 @@ def _addon_bytes() -> bytes:
 
 def _mock_mitmproxy_binary_resolution(monkeypatch) -> None:
     monkeypatch.setattr(
-        "pss_logger.services.api_flow_capture.shutil.which", lambda _cmd: "/usr/bin/mitmdump"
+        "pss_logger.services.api_flow_capture.shutil.which",
+        lambda _cmd: "/usr/bin/mitmdump",
     )
     monkeypatch.delenv("MITMPROXY_BINARY", raising=False)
     # Simulate NO venv: sys.prefix == sys.base_prefix
@@ -59,7 +60,9 @@ def test_start_capture_passes_allowlist_options(monkeypatch) -> None:
     manager = ApiFlowCaptureManager()
     _mock_mitmproxy_binary_resolution(monkeypatch)
 
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.threading.Thread", _DummyThread)
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.threading.Thread", _DummyThread
+    )
 
     captured_cmd = {}
 
@@ -67,7 +70,9 @@ def test_start_capture_passes_allowlist_options(monkeypatch) -> None:
         captured_cmd["cmd"] = list(cmd)
         return _DummyProcess()
 
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.subprocess.Popen", _fake_popen)
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.subprocess.Popen", _fake_popen
+    )
 
     monkeypatch.setattr(
         "pss_logger.services.api_flow_capture.settings",
@@ -97,7 +102,9 @@ def _start_capture_with_settings(monkeypatch, capture_settings) -> list[str]:
     """Run start_capture with the given settings mock; return the mitmdump argv."""
     manager = ApiFlowCaptureManager()
     _mock_mitmproxy_binary_resolution(monkeypatch)
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.threading.Thread", _DummyThread)
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.threading.Thread", _DummyThread
+    )
 
     captured_cmd = {}
 
@@ -105,8 +112,12 @@ def _start_capture_with_settings(monkeypatch, capture_settings) -> list[str]:
         captured_cmd["cmd"] = list(cmd)
         return _DummyProcess()
 
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.subprocess.Popen", _fake_popen)
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.settings", capture_settings)
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.subprocess.Popen", _fake_popen
+    )
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.settings", capture_settings
+    )
     manager.start_capture()
     return captured_cmd["cmd"]
 
@@ -151,8 +162,12 @@ def test_start_capture_uses_source_addon_when_file_exists(
 ) -> None:
     manager = ApiFlowCaptureManager()
     _mock_mitmproxy_binary_resolution(monkeypatch)
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.threading.Thread", _DummyThread)
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.Path.exists", lambda _self: True)
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.threading.Thread", _DummyThread
+    )
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.Path.exists", lambda _self: True
+    )
 
     captured_cmd = {}
 
@@ -160,7 +175,9 @@ def test_start_capture_uses_source_addon_when_file_exists(
         captured_cmd["cmd"] = list(cmd)
         return _DummyProcess()
 
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.subprocess.Popen", _fake_popen)
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.subprocess.Popen", _fake_popen
+    )
     monkeypatch.setattr(
         "pss_logger.services.api_flow_capture.settings",
         SimpleNamespace(
@@ -189,11 +206,16 @@ def test_start_capture_in_frozen_mode_uses_temp_addon(
 ) -> None:
     manager = ApiFlowCaptureManager()
     _mock_mitmproxy_binary_resolution(monkeypatch)
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.threading.Thread", _DummyThread)
     monkeypatch.setattr(
-        "pss_logger.services.api_flow_capture.tempfile.gettempdir", lambda: str(tmp_path)
+        "pss_logger.services.api_flow_capture.threading.Thread", _DummyThread
     )
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.sys.frozen", True, raising=False)
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.tempfile.gettempdir",
+        lambda: str(tmp_path),
+    )
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.sys.frozen", True, raising=False
+    )
 
     captured_cmd = {}
 
@@ -201,7 +223,9 @@ def test_start_capture_in_frozen_mode_uses_temp_addon(
         captured_cmd["cmd"] = list(cmd)
         return _DummyProcess()
 
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.subprocess.Popen", _fake_popen)
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.subprocess.Popen", _fake_popen
+    )
     monkeypatch.setattr(
         "pss_logger.services.api_flow_capture.settings",
         SimpleNamespace(
@@ -229,7 +253,9 @@ def test_start_capture_in_frozen_mode_uses_temp_addon(
 def test_start_capture_logs_resolved_addon_and_binary(monkeypatch, caplog) -> None:
     manager = ApiFlowCaptureManager()
     _mock_mitmproxy_binary_resolution(monkeypatch)
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.threading.Thread", _DummyThread)
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.threading.Thread", _DummyThread
+    )
 
     captured_cmd = {}
 
@@ -237,7 +263,9 @@ def test_start_capture_logs_resolved_addon_and_binary(monkeypatch, caplog) -> No
         captured_cmd["cmd"] = list(cmd)
         return _DummyProcess()
 
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.subprocess.Popen", _fake_popen)
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.subprocess.Popen", _fake_popen
+    )
     monkeypatch.setattr(
         "pss_logger.services.api_flow_capture.settings",
         SimpleNamespace(
@@ -265,7 +293,9 @@ def test_start_capture_fallbacks_to_temp_addon_when_source_missing(
 ) -> None:
     manager = ApiFlowCaptureManager()
     _mock_mitmproxy_binary_resolution(monkeypatch)
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.threading.Thread", _DummyThread)
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.threading.Thread", _DummyThread
+    )
     original_exists = Path.exists
 
     def _exists(self: Path) -> bool:
@@ -279,7 +309,8 @@ def test_start_capture_fallbacks_to_temp_addon_when_source_missing(
         lambda *_args, **_kwargs: _addon_bytes(),
     )
     monkeypatch.setattr(
-        "pss_logger.services.api_flow_capture.tempfile.gettempdir", lambda: str(tmp_path)
+        "pss_logger.services.api_flow_capture.tempfile.gettempdir",
+        lambda: str(tmp_path),
     )
 
     captured_cmd = {}
@@ -288,7 +319,9 @@ def test_start_capture_fallbacks_to_temp_addon_when_source_missing(
         captured_cmd["cmd"] = list(cmd)
         return _DummyProcess()
 
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.subprocess.Popen", _fake_popen)
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.subprocess.Popen", _fake_popen
+    )
     monkeypatch.setattr(
         "pss_logger.services.api_flow_capture.settings",
         SimpleNamespace(
@@ -321,7 +354,9 @@ def test_start_capture_rejects_mei_addon_path(monkeypatch) -> None:
         lambda: Path("/tmp/_MEI123/app/services/mitm_api_flow_addon.py"),
     )
     monkeypatch.setattr(manager, "_resolve_mitmproxy_binary_path", lambda: "mitmdump")
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.sys.frozen", True, raising=False)
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.sys.frozen", True, raising=False
+    )
     monkeypatch.setattr(
         "pss_logger.services.api_flow_capture.settings",
         SimpleNamespace(
@@ -435,7 +470,8 @@ def test_start_capture_raises_clear_error_when_no_addon_source(monkeypatch) -> N
         "pss_logger.services.api_flow_capture.Path.exists", lambda _self: False
     )
     monkeypatch.setattr(
-        "pss_logger.services.api_flow_capture.pkgutil.get_data", lambda *_args, **_kwargs: None
+        "pss_logger.services.api_flow_capture.pkgutil.get_data",
+        lambda *_args, **_kwargs: None,
     )
     monkeypatch.setattr(
         "pss_logger.services.api_flow_capture.settings",
@@ -497,7 +533,9 @@ def test_resolve_mitmproxy_binary_from_packaged_path(
     monkeypatch.setattr(
         manager, "_resolve_packaged_mitmproxy_path", lambda: packaged_binary
     )
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.shutil.which", lambda _cmd: None)
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.shutil.which", lambda _cmd: None
+    )
     monkeypatch.setattr(
         "pss_logger.services.api_flow_capture.settings",
         SimpleNamespace(MITMPROXY_BINARY="mitmdump"),
@@ -517,7 +555,8 @@ def test_resolve_mitmproxy_binary_from_path_fallback(monkeypatch) -> None:
     monkeypatch.delenv("MITMPROXY_BINARY", raising=False)
     monkeypatch.setattr(manager, "_resolve_packaged_mitmproxy_path", lambda: None)
     monkeypatch.setattr(
-        "pss_logger.services.api_flow_capture.shutil.which", lambda _cmd: "/usr/bin/mitmdump"
+        "pss_logger.services.api_flow_capture.shutil.which",
+        lambda _cmd: "/usr/bin/mitmdump",
     )
     monkeypatch.setattr(
         "pss_logger.services.api_flow_capture.settings",
@@ -539,7 +578,9 @@ def test_start_capture_fails_with_capture_proxy_missing_when_none_available(
 
     monkeypatch.delenv("MITMPROXY_BINARY", raising=False)
     monkeypatch.setattr(manager, "_resolve_packaged_mitmproxy_path", lambda: None)
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.shutil.which", lambda _cmd: None)
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.shutil.which", lambda _cmd: None
+    )
     monkeypatch.setattr(
         "pss_logger.services.api_flow_capture.settings",
         SimpleNamespace(MITMPROXY_BINARY="mitmdump"),
@@ -574,7 +615,9 @@ def test_resolve_mitmproxy_binary_from_active_venv(monkeypatch, tmp_path: Path) 
 
     monkeypatch.delenv("MITMPROXY_BINARY", raising=False)
     monkeypatch.setattr(manager, "_resolve_packaged_mitmproxy_path", lambda: None)
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.shutil.which", lambda _cmd: None)
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.shutil.which", lambda _cmd: None
+    )
     monkeypatch.setattr(
         "pss_logger.services.api_flow_capture.settings",
         SimpleNamespace(MITMPROXY_BINARY="mitmdump"),
@@ -598,7 +641,8 @@ def test_resolve_mitmproxy_binary_venv_not_active_falls_back(
 
     # Create mitmdump in PATH (via shutil.which)
     monkeypatch.setattr(
-        "pss_logger.services.api_flow_capture.shutil.which", lambda _cmd: "/usr/bin/mitmdump"
+        "pss_logger.services.api_flow_capture.shutil.which",
+        lambda _cmd: "/usr/bin/mitmdump",
     )
     monkeypatch.delenv("MITMPROXY_BINARY", raising=False)
     monkeypatch.setattr(manager, "_resolve_packaged_mitmproxy_path", lambda: None)
@@ -641,7 +685,9 @@ def test_resolve_mitmproxy_binary_venv_priority_over_packaged(
     monkeypatch.setattr(
         manager, "_resolve_packaged_mitmproxy_path", lambda: packaged_binary
     )
-    monkeypatch.setattr("pss_logger.services.api_flow_capture.shutil.which", lambda _cmd: None)
+    monkeypatch.setattr(
+        "pss_logger.services.api_flow_capture.shutil.which", lambda _cmd: None
+    )
     monkeypatch.setattr(
         "pss_logger.services.api_flow_capture.settings",
         SimpleNamespace(MITMPROXY_BINARY="mitmdump"),

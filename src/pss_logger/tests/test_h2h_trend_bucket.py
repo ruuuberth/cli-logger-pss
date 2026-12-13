@@ -21,7 +21,11 @@ import pss_logger.services.api_flow_storage as storage_module
 from pss_logger.cli.cli_services import ApiFlowCliService
 from pss_logger.cli.concrete_commands import GenerateH2HReportCommand
 from pss_logger.models.database import Base
-from pss_logger.models.pss_models import ApiFlowEvent, BattleReplayNormalized, PlayerMatchupLog
+from pss_logger.models.pss_models import (
+    ApiFlowEvent,
+    BattleReplayNormalized,
+    PlayerMatchupLog,
+)
 from pss_logger.reporting.report_templates import H2HReportTemplate
 from pss_logger.services.api_flow_list_service import ApiFlowListService
 

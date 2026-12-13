@@ -56,8 +56,8 @@ jobs:
       - name: Lint with ruff
         working-directory: src/pss_logger
         run: |
-          python -m ruff check app/ tests/
-          python -m ruff format --check app/ tests/
+          python -m ruff check pss_logger/ tests/
+          python -m ruff format --check pss_logger/ tests/
 
       - name: Run test suite
         working-directory: src/pss_logger
@@ -102,8 +102,8 @@ jobs:
       - name: Lint with ruff
         working-directory: src/pss_logger
         run: |
-          python -m ruff check app/ tests/
-          python -m ruff format --check app/ tests/
+          python -m ruff check pss_logger/ tests/
+          python -m ruff format --check pss_logger/ tests/
 
       - name: Run test suite
         working-directory: src/pss_logger
