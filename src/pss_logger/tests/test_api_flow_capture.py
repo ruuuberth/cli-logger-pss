@@ -41,7 +41,8 @@ class _DummyThread:
 
 def _addon_bytes() -> bytes:
     return (
-        Path(__file__).resolve().parents[1] / "app/services/mitm_api_flow_addon.py"
+        Path(__file__).resolve().parents[1]
+        / "pss_logger/services/mitm_api_flow_addon.py"
     ).read_bytes()
 
 
@@ -351,7 +352,7 @@ def test_start_capture_rejects_mei_addon_path(monkeypatch) -> None:
     monkeypatch.setattr(
         manager,
         "_resolve_addon_path",
-        lambda: Path("/tmp/_MEI123/app/services/mitm_api_flow_addon.py"),
+        lambda: Path("/tmp/_MEI123/pss_logger/services/mitm_api_flow_addon.py"),
     )
     monkeypatch.setattr(manager, "_resolve_mitmproxy_binary_path", lambda: "mitmdump")
     monkeypatch.setattr(
