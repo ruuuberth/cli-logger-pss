@@ -2,7 +2,7 @@
 
 ## Scope del proyecto
 
-Este repositorio prioriza la app nativa de replay logger en `native_app/`.
+Este repositorio prioriza la app nativa de replay logger en `src/pss_logger/`.
 
 ## Branch strategy
 

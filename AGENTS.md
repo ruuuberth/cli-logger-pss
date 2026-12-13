@@ -2,7 +2,7 @@
 
 **Project**: Pixel Starships battle capture & analysis CLI  
 **Stack**: Python 3.11+, mitmproxy, SQLAlchemy, Rich, PyInstaller  
-**Entry point**: `pss-native` (native_app/app/main.py)
+**Entry point**: `pss-native` (src/pss_logger/app/main.py)
 
 ---
 
@@ -10,7 +10,7 @@
 
 ```bash
 # Setup
-cd native_app && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+cd src/pss_logger && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 
 # Run tests (~23s locally: 246 passed, 2 skipped)
 .venv/bin/python -m pytest
@@ -18,7 +18,7 @@ cd native_app && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 # Single test
 .venv/bin/python -m pytest tests/test_api_flow_capture.py
 
-# Lint (CI enforces both, from native_app/)
+# Lint (CI enforces both, from src/pss_logger/)
 .venv/bin/python -m ruff check app/ tests/
 .venv/bin/python -m ruff format --check app/ tests/
 
@@ -35,14 +35,14 @@ cd native_app && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 ./scripts/build.sh
 
 # Config
-cp ../.env.example .env   # .env lives INSIDE native_app/
+cp .env.example .env   # .env lives INSIDE src/pss_logger/
 ```
 
 ## Quick Commands (Windows)
 
 ```bash
 # Setup
-cd native_app && python -m venv .venv && .venv/Scripts/pip install -e ".[dev]"
+cd src/pss_logger && python -m venv .venv && .venv/Scripts/pip install -e ".[dev]"
 
 # Run tests (~23s locally: 246 passed, 2 skipped)
 .venv/Scripts/python.exe -m pytest
@@ -87,7 +87,7 @@ main.py
 ## Project Structure
 
 ```
-native_app/
+src/pss_logger/
 ├── app/
 │   ├── main.py              # Entry point, build info, logging, DB init
 │   ├── cli/
@@ -115,7 +115,7 @@ native_app/
 
 ---
 
-## Key Config (`.env` inside `native_app/`)
+## Key Config (`.env` inside `src/pss_logger/`)
 
 | Variable | Purpose |
 |----------|---------|
@@ -185,7 +185,7 @@ git push
 
 ## Testing Notes
 
-- `pythonpath = ["."]` in pyproject.toml → run from `native_app/`
+- `pythonpath = ["."]` in pyproject.toml → run from `src/pss_logger/`
 - Tests use `tmp_path` fixtures, mock `ApiFlowRepository`
 - Windows-specific mitmproxy tests marked `@pytest.mark.skipif(sys.platform != "win32")`; CI has a dedicated `pytest-windows` job so they actually run (issue #20)
 - Before a PR, run both ruff commands above — CI enforces `ruff check` and `ruff format --check` on `app/ tests/` for both OSes

@@ -20,11 +20,11 @@
 ## Inicio rapido
 
 ```bash
-cd native_app
+cd src/pss_logger
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e .
-cp ../.env.example .env
+cp .env.example .env
 pss-native
 ```
 
@@ -42,7 +42,7 @@ Atajos: `n`/`p` paginar · `enter` detalle · `/` enfocar búsqueda + `enter` fi
 ## Configuracion minima recomendada (opcional)
 
 La app funciona sin `.env` usando defaults.  
-Si quieres ajustar comportamiento avanzado, usa `native_app/.env`:
+Si quieres ajustar comportamiento avanzado, usa `src/pss_logger/.env`:
 
 - `API_FLOW_ENABLED=true`
 - `MITMPROXY_BINARY=mitmdump`
@@ -64,7 +64,7 @@ Ejemplo: `API_FLOW_IGNORE_HOSTS=["host1","host2"]`
 Listas: `FIELD=[]` es lista vacía; un valor vacío (`FIELD=`) es inválido y falla
 al arrancar (issue #16).
 
-Variables avanzadas (`native_app/`):
+Variables avanzadas (`src/pss_logger/`):
 
 | Variable | Propósito |
 |---|---|
@@ -91,7 +91,7 @@ acciones). La ruta base se auto-detecta
 `~/.config/unity3d/SavySoda/Pixel Starships/Data`); no hay UI de configuración.
 
 - Inspector de salas: las acciones `SetItem` se resuelven con el mapping manual
-  `native_app/app/resources/room_item_slot_mappings.json` (placeholder de slot →
+  `src/pss_logger/app/resources/room_item_slot_mappings.json` (placeholder de slot →
   nombre canónico de item); el nombre visible sale de `ItemDesigns.txt` ignorando nivel.
 - Inspector de tripulación: capa equivalente sin mapping manual. Normaliza
   `CharacterActionsNormalized` y `CharacterItemsNormalized`, traduce la IA con
@@ -135,7 +135,7 @@ Backfill: `response_body_cleaned`, `battle_replays_normalized`,
 
 La app escribe el log junto a la base de datos local:
 
-- Sin configurar: `native_app/pss_logger.log` (junto a `pss_logger.db`)
+- Sin configurar: `src/pss_logger/pss_logger.log` (junto a `pss_logger.db`)
 - Con `DATABASE_URL` apuntando a `~/.pss_logger/pss_logger.db` (default de `configure_environment()`), el log queda en `~/.pss_logger/pss_logger.log`
 - `APP_LOG_PATH` sobreescribe la ruta completa en cualquier caso
 
@@ -157,7 +157,7 @@ Si se ejecuta purge de secretos con reescritura de historial:
 
 ## Datos que guarda
 
-Base SQLite en `~/.pss_logger/pss_logger.db` (default de `configure_environment()`), o `native_app/pss_logger.db` si corres con el `DATABASE_URL` de `.env.example`:
+Base SQLite en `~/.pss_logger/pss_logger.db` (default de `configure_environment()`), o `src/pss_logger/pss_logger.db` si corres con el `DATABASE_URL` de `.env.example`:
 
 - `api_flow_events`
 - `battle_replays_normalized`
@@ -179,11 +179,11 @@ Base SQLite en `~/.pss_logger/pss_logger.db` (default de `configure_environment(
 ## Reporting
 
 La app genera reportes de batallas en `excel`, `csv` o `json`. Salida por defecto:
-`native_app/reports` (cambiable con `--output-dir`).
+`src/pss_logger/reports` (cambiable con `--output-dir`).
 
 ```bash
 # no interactivo: genera Reporte_Batallas_Test.xlsx sin timestamp
-python -c "from app.cli.concrete_commands import GenerateBattleReportCommand; GenerateBattleReportCommand().execute(['--non-interactive','--format=excel','--output-dir=./native_app/reports','--filename=Reporte_Batallas_Test','--no-timestamp'])"
+python -c "from app.cli.concrete_commands import GenerateBattleReportCommand; GenerateBattleReportCommand().execute(['--non-interactive','--format=excel','--output-dir=./src/pss_logger/reports','--filename=Reporte_Batallas_Test','--no-timestamp'])"
 
 # interactivo: python -m app.main, luego 2 -> Generar Reportes
 python -m app.main
@@ -193,7 +193,7 @@ Variables de reportes (ejemplos en `.env.example`):
 
 | Variable | Default | Propósito |
 |---|---|---|
-| `REPORT_OUTPUT_DIR` | `./native_app/reports` | directorio de salida |
+| `REPORT_OUTPUT_DIR` | `./src/pss_logger/reports` | directorio de salida |
 | `REPORT_DEFAULT_FORMAT` | `excel` | `excel` / `csv` / `json` |
 | `REPORT_INCLUDE_TIMESTAMP` | `true` | timestamp en el nombre del archivo |
 
@@ -211,13 +211,13 @@ Variables de reportes (ejemplos en `.env.example`):
 ## Build del binario nativo
 
 ```bash
-cd native_app
+cd src/pss_logger
 ./scripts/build.sh
 ```
 
 Salida principal:
-- `native_app/dist/pss-logger-native-linux-portable.zip` (Linux)
-- `native_app/dist/pss-logger-native-windows-portable.zip` (Windows, desde runner Windows)
+- `src/pss_logger/dist/pss-logger-native-linux-portable.zip` (Linux)
+- `src/pss_logger/dist/pss-logger-native-windows-portable.zip` (Windows, desde runner Windows)
 
 ## Publicación automática de binarios
 

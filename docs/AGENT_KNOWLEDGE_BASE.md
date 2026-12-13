@@ -10,7 +10,7 @@
 Primary runtime entry point:
 
 ```text
-native_app/app/main.py
+src/pss_logger/pss_logger/main.py
 ```
 
 Installed console command:
@@ -19,7 +19,7 @@ Installed console command:
 pss-native
 ```
 
-Current Python requirement and core dependencies are defined in `native_app/pyproject.toml`.
+Current Python requirement and core dependencies are defined in `src/pss_logger/pyproject.toml`.
 
 ## 2. Source-of-truth hierarchy
 
@@ -108,8 +108,8 @@ Default local database locations:
 Development/runtime variants may use:
 
 ```text
-native_app/pss_logger_dev.db
-native_app/pss_logger.db
+src/pss_logger/pss_logger_dev.db
+src/pss_logger/pss_logger.db
 ```
 
 Important tables:
@@ -128,7 +128,7 @@ Before changing a model, search all readers/writers, migration scripts, reports,
 
 ## 6. Capture configuration
 
-Configuration lives in `native_app/.env` for local runs. Do not commit real `.env` files.
+Configuration lives in `src/pss_logger/.env` for local runs. Do not commit real `.env` files.
 
 Important settings:
 
@@ -151,7 +151,7 @@ The intended narrow capture target is the Pixel Starships battle endpoint. Avoid
 ### Linux/macOS
 
 ```bash
-cd native_app
+cd src/pss_logger
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e .
@@ -163,7 +163,7 @@ pss-native
 ### Windows
 
 ```powershell
-cd native_app
+cd src/pss_logger
 python -m venv .venv
 .venv/Scripts/pip install -e .
 .venv/Scripts/python.exe -m pytest
@@ -173,8 +173,8 @@ python -m venv .venv
 Build scripts:
 
 ```text
-native_app/scripts/build.sh
-native_app/scripts/build.ps1
+src/pss_logger/scripts/build.sh
+src/pss_logger/scripts/build.ps1
 ```
 
 Migration example:
@@ -188,7 +188,7 @@ python scripts/migrate_battle_replays_normalized.py
 Run the full test suite after behavioral changes:
 
 ```bash
-cd native_app
+cd src/pss_logger
 python -m pytest -q
 ```
 

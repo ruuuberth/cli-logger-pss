@@ -7,20 +7,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **PSS Logger Native** — a CLI tool that captures Pixel Starships battle traffic via mitmproxy, normalizes battle replays into SQLite, and generates Excel/CSV/JSON reports plus head-to-head (H2H) player stats.
 
 **Stack**: Python 3.11+, mitmproxy, SQLAlchemy, Rich, Textual (TUI), PyInstaller.
-**Entry point**: `pss-native` → `native_app/app/main.py`.
+**Entry point**: `pss-native` → `src/pss_logger/app/main.py`.
 
-All development happens inside `native_app/`. The repo root holds only docs and CI config.
+All development happens inside `src/pss_logger/`. The repo root holds only docs and CI config.
 
 ## Common commands
 
-Run everything from `native_app/` (pyproject sets `pythonpath = ["."]`, so pytest/ruff paths are relative to it).
+Run everything from `src/pss_logger/` (pyproject sets `pythonpath = ["."]`, so pytest/ruff paths are relative to it).
 
 ### Setup
 ```bash
-cd native_app
+cd src/pss_logger
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-cp ../.env.example .env   # optional; app works with defaults
+cp .env.example .env   # optional; app works with defaults
 ```
 
 ### Tests
@@ -48,7 +48,7 @@ cp ../.env.example .env   # optional; app works with defaults
 
 ### Build
 ```bash
-# PyInstaller one-file → portable ZIP under native_app/dist/ (no loose binaries in releases)
+# PyInstaller one-file → portable ZIP under src/pss_logger/dist/ (no loose binaries in releases)
 ./scripts/build.sh          # Windows: ./scripts/build.ps1 (PowerShell)
 ```
 The build embeds `mitm_api_flow_addon.py` and a build-metadata JSON. It fails if `EXPECTED_MITM_ADDON_SHA256` in `app/services/api_flow_capture.py` mismatches the actual SHA of `mitm_api_flow_addon.py` — update the constant when you change the addon.
@@ -57,7 +57,7 @@ The build embeds `mitm_api_flow_addon.py` and a build-metadata JSON. It fails if
 Use `.venv/Scripts/python.exe` and `.venv/Scripts/pss-native.exe`; `python3` and `source .venv/bin/activate` do not work. Windows-only mitmproxy tests use `@pytest.mark.skipif(sys.platform != "win32")` — CI has a dedicated `pytest-windows` job so they run.
 
 ### Config
-The `.env` file lives **inside** `native_app/`. List-valued settings (`API_FLOW_IGNORE_HOSTS`, `API_FLOW_CAPTURE_HOST_ALLOWLIST`, `API_FLOW_CAPTURE_PATH_ALLOWLIST`, `ALLOWED_HOSTS`) require **JSON array** syntax, e.g. `API_FLOW_IGNORE_HOSTS=["host1","host2"]`. CSV was removed in v0.4.0; an empty value (`FIELD=`) is invalid and fails at startup. `API_FLOW_REPLAYS_PER_PAIR` (default 1) controls how many normalized replays are kept per player pair — raise it for H2H fleet-breakdown history (linear DB growth).
+The `.env` file lives **inside** `src/pss_logger/`. List-valued settings (`API_FLOW_IGNORE_HOSTS`, `API_FLOW_CAPTURE_HOST_ALLOWLIST`, `API_FLOW_CAPTURE_PATH_ALLOWLIST`, `ALLOWED_HOSTS`) require **JSON array** syntax, e.g. `API_FLOW_IGNORE_HOSTS=["host1","host2"]`. CSV was removed in v0.4.0; an empty value (`FIELD=`) is invalid and fails at startup. `API_FLOW_REPLAYS_PER_PAIR` (default 1) controls how many normalized replays are kept per player pair — raise it for H2H fleet-breakdown history (linear DB growth).
 
 Logging is configured by OS env vars read by `app/core/logging_setup.py`: `APP_LOG_PATH` overrides the log file (default `~/.pss_logger/pss_logger.log`), `APP_LOG_LEVEL` sets level (default `INFO`). Each startup records `version`, `git_sha`, `build_time` as `event=build_info` in the log.
 
@@ -131,6 +131,6 @@ Capture is scoped by `API_FLOW_CAPTURE_HOST_ALLOWLIST` / `API_FLOW_CAPTURE_PATH_
 - **Line endings**: `.gitattributes` enforces LF for `.py` files.
 - **Version**: single source in `pyproject.toml` (currently `0.4.0`); release number derives from the git tag `vX.Y.Z` — keep tag and pyproject aligned.
 - **No GUI**: legacy Qt UI was removed; CLI-only via Rich plus optional Textual TUI. Don't resurrect Qt references.
-- **Tests**: run from `native_app/`; fixtures use `tmp_path` and mock `ApiFlowRepository`.
+- **Tests**: run from `src/pss_logger/`; fixtures use `tmp_path` and mock `ApiFlowRepository`.
 - **Before a PR**: run both ruff commands — CI enforces them on both OSes.
 - **Branching**: `develop` = integration (protected: required checks `Pytest (Linux)` + `Gitleaks Scan`, `strict: true`; the owner can bypass them since `enforce_admins` is off), `main` = stable but **unprotected**; all changes via PR to `develop`; stable release = PR `develop → main` → tag `vX.Y.Z` on `main`. The "no direct push" rule is process-only on both branches. If GitHub shows "Update branch", run `git merge origin/develop` on the feature branch and push (issue #57). See `docs/TEMP_GOVERNANCE_PROTOCOL.md`.

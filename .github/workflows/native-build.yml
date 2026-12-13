@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 30
     defaults:
       run:
-        working-directory: native_app
+        working-directory: src/pss_logger
 
     steps:
       - name: Checkout
@@ -32,8 +32,8 @@ jobs:
           python-version: "3.11"
           cache: "pip"
           cache-dependency-path: |
-            native_app/pyproject.toml
-            native_app/requirements.txt
+            src/pss_logger/pyproject.toml
+            src/pss_logger/requirements.txt
 
       - name: Install build dependencies
         run: |
@@ -75,7 +75,7 @@ jobs:
     defaults:
       run:
         shell: pwsh
-        working-directory: native_app
+        working-directory: src/pss_logger
 
     steps:
       - name: Checkout
@@ -87,8 +87,8 @@ jobs:
           python-version: "3.11"
           cache: "pip"
           cache-dependency-path: |
-            native_app/pyproject.toml
-            native_app/requirements.txt
+            src/pss_logger/pyproject.toml
+            src/pss_logger/requirements.txt
 
       - name: Download standalone mitmproxy (windows)
         env:
