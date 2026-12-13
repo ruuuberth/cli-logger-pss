@@ -8,8 +8,16 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pss_logger.models.database import ensure_sqlite_indexes, ensure_sqlite_schema
-from pss_logger.services.api_flow_storage import ApiFlowRepository
+# E402: these must follow the sys.path insert above so the script runs
+# standalone (`python scripts/migrate_battle_replays_normalized.py`)
+# without the package installed.
+from pss_logger.models.database import (  # noqa: E402
+    ensure_sqlite_indexes,
+    ensure_sqlite_schema,
+)
+from pss_logger.services.api_flow_storage import (  # noqa: E402
+    ApiFlowRepository,
+)
 
 
 def main() -> int:
