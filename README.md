@@ -91,7 +91,7 @@ acciones). La ruta base se auto-detecta
 `~/.config/unity3d/SavySoda/Pixel Starships/Data`); no hay UI de configuración.
 
 - Inspector de salas: las acciones `SetItem` se resuelven con el mapping manual
-  `src/pss_logger/app/resources/room_item_slot_mappings.json` (placeholder de slot →
+  `src/pss_logger/pss_logger/resources/room_item_slot_mappings.json` (placeholder de slot →
   nombre canónico de item); el nombre visible sale de `ItemDesigns.txt` ignorando nivel.
 - Inspector de tripulación: capa equivalente sin mapping manual. Normaliza
   `CharacterActionsNormalized` y `CharacterItemsNormalized`, traduce la IA con
@@ -183,7 +183,7 @@ La app genera reportes de batallas en `excel`, `csv` o `json`. Salida por defect
 
 ```bash
 # no interactivo: genera Reporte_Batallas_Test.xlsx sin timestamp
-python -c "from app.cli.concrete_commands import GenerateBattleReportCommand; GenerateBattleReportCommand().execute(['--non-interactive','--format=excel','--output-dir=./src/pss_logger/reports','--filename=Reporte_Batallas_Test','--no-timestamp'])"
+python -c "from pss_logger.cli.concrete_commands import GenerateBattleReportCommand; GenerateBattleReportCommand().execute(['--non-interactive','--format=excel','--output-dir=./src/pss_logger/reports','--filename=Reporte_Batallas_Test','--no-timestamp'])"
 
 # interactivo: python -m app.main, luego 2 -> Generar Reportes
 python -m app.main
@@ -199,14 +199,14 @@ Variables de reportes (ejemplos en `.env.example`):
 
 ## Arquitectura de la consola
 
-- `app/cli/cli_manager.py` — menú Rich de 9 comandos.
-- `app/cli/concrete_commands.py` — implementación de cada comando (eventos, reportes, H2H, inspectores, captura, monitor, settings).
-- `app/cli/cli_services.py` — wrappers de servicios para la CLI.
-- `app/services/api_flow_runtime.py` — captura, backlog, flush y startup sync.
-- `app/services/api_flow_list_service.py` — búsqueda, paginación, formateo de filas y cache de detalle.
-- `app/services/process_resource_monitor.py` — lectura de CPU/RAM desde `/proc` (usada por el Monitor de Sistema).
-- `app/daemon_manager.py` — daemon de captura en background (`pss-native --daemon`).
-- `app/tui/` — TUI Textual (`--tui`).
+- `pss_logger/cli/cli_manager.py` — menú Rich de 9 comandos.
+- `pss_logger/cli/concrete_commands.py` — implementación de cada comando (eventos, reportes, H2H, inspectores, captura, monitor, settings).
+- `pss_logger/cli/cli_services.py` — wrappers de servicios para la CLI.
+- `pss_logger/services/api_flow_runtime.py` — captura, backlog, flush y startup sync.
+- `pss_logger/services/api_flow_list_service.py` — búsqueda, paginación, formateo de filas y cache de detalle.
+- `pss_logger/services/process_resource_monitor.py` — lectura de CPU/RAM desde `/proc` (usada por el Monitor de Sistema).
+- `pss_logger/daemon_manager.py` — daemon de captura en background (`pss-native --daemon`).
+- `pss_logger/tui/` — TUI Textual (`--tui`).
 
 ## Build del binario nativo
 
