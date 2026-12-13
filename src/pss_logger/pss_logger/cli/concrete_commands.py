@@ -1187,18 +1187,7 @@ class SettingsCommand(CliCommand):
         print(content)
 
     def _create_env_example(self) -> None:
-        # .env.example lives next to pyproject.toml: two levels up from cli/.
-        # Fall back to walking up so an installed/sdist layout still resolves.
         example_path = Path(__file__).resolve().parents[2] / ".env.example"
-        if not example_path.exists():
-            example_path = next(
-                (
-                    parent / ".env.example"
-                    for parent in Path(__file__).resolve().parents
-                    if (parent / ".env.example").exists()
-                ),
-                example_path,
-            )
         if not example_path.exists():
             print_error("No se encuentra .env.example")
             return

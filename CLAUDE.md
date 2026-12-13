@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **PSS Logger Native** — a CLI tool that captures Pixel Starships battle traffic via mitmproxy, normalizes battle replays into SQLite, and generates Excel/CSV/JSON reports plus head-to-head (H2H) player stats.
 
 **Stack**: Python 3.11+, mitmproxy, SQLAlchemy, Rich, Textual (TUI), PyInstaller.
-**Entry point**: `pss-native` → `src/pss_logger/app/main.py`.
+**Entry point**: `pss-native` → `src/pss_logger/pss_logger/main.py`.
 
 All development happens inside `src/pss_logger/`. The repo root holds only docs and CI config.
 
@@ -33,9 +33,9 @@ cp .env.example .env   # optional; app works with defaults
 
 ### Lint (both enforced by CI on Linux and Windows)
 ```bash
-.venv/bin/python -m ruff check app/ tests/
-.venv/bin/python -m ruff format --check app/ tests/
-.venv/bin/python -m ruff format app/ tests/   # auto-fix formatting
+.venv/bin/python -m ruff check pss_logger/ tests/
+.venv/bin/python -m ruff format --check pss_logger/ tests/
+.venv/bin/python -m ruff format pss_logger/ tests/   # auto-fix formatting
 ```
 
 ### Run the app
@@ -51,7 +51,7 @@ cp .env.example .env   # optional; app works with defaults
 # PyInstaller one-file → portable ZIP under src/pss_logger/dist/ (no loose binaries in releases)
 ./scripts/build.sh          # Windows: ./scripts/build.ps1 (PowerShell)
 ```
-The build embeds `mitm_api_flow_addon.py` and a build-metadata JSON. It fails if `EXPECTED_MITM_ADDON_SHA256` in `app/services/api_flow_capture.py` mismatches the actual SHA of `mitm_api_flow_addon.py` — update the constant when you change the addon.
+The build embeds `mitm_api_flow_addon.py` and a build-metadata JSON. It fails if `EXPECTED_MITM_ADDON_SHA256` in `pss_logger/services/api_flow_capture.py` mismatches the actual SHA of `mitm_api_flow_addon.py` — update the constant when you change the addon.
 
 ### Windows notes
 Use `.venv/Scripts/python.exe` and `.venv/Scripts/pss-native.exe`; `python3` and `source .venv/bin/activate` do not work. Windows-only mitmproxy tests use `@pytest.mark.skipif(sys.platform != "win32")` — CI has a dedicated `pytest-windows` job so they run.
@@ -59,16 +59,16 @@ Use `.venv/Scripts/python.exe` and `.venv/Scripts/pss-native.exe`; `python3` and
 ### Config
 The `.env` file lives **inside** `src/pss_logger/`. List-valued settings (`API_FLOW_IGNORE_HOSTS`, `API_FLOW_CAPTURE_HOST_ALLOWLIST`, `API_FLOW_CAPTURE_PATH_ALLOWLIST`, `ALLOWED_HOSTS`) require **JSON array** syntax, e.g. `API_FLOW_IGNORE_HOSTS=["host1","host2"]`. CSV was removed in v0.4.0; an empty value (`FIELD=`) is invalid and fails at startup. `API_FLOW_REPLAYS_PER_PAIR` (default 1) controls how many normalized replays are kept per player pair — raise it for H2H fleet-breakdown history (linear DB growth).
 
-Logging is configured by OS env vars read by `app/core/logging_setup.py`: `APP_LOG_PATH` overrides the log file (default `~/.pss_logger/pss_logger.log`), `APP_LOG_LEVEL` sets level (default `INFO`). Each startup records `version`, `git_sha`, `build_time` as `event=build_info` in the log.
+Logging is configured by OS env vars read by `pss_logger/core/logging_setup.py`: `APP_LOG_PATH` overrides the log file (default `~/.pss_logger/pss_logger.log`), `APP_LOG_LEVEL` sets level (default `INFO`). Each startup records `version`, `git_sha`, `build_time` as `event=build_info` in the log.
 
 ## High-level architecture
 
-### Entry & lifecycle (`app/main.py`)
+### Entry & lifecycle (`pss_logger/main.py`)
 `main()` resolves the DB path via `configure_environment()` (defaults to `~/.pss_logger/pss_logger.db`, overridable with `DATABASE_URL`), initializes SQLite schema + indexes, then starts capture failure-tolerantly via `ApiFlowRuntime.start_capture()` before launching `CliManager`. Capture failures are logged and the CLI continues without capture. Daemon mode (`--daemon start|stop|status`) runs capture only, no interactive menu.
 
 ### Data pipeline
 ```
-mitmproxy addon (app/services/mitm_api_flow_addon.py)
+mitmproxy addon (pss_logger/services/mitm_api_flow_addon.py)
   → stdout JSON lines prefixed "API_FLOW_EVENT "
   → ApiFlowCaptureManager (spawns mitmdump, parses lines)
   → ApiFlowRuntime (in-memory queue, flush thread, retention purge)
@@ -81,28 +81,28 @@ Capture is scoped by `API_FLOW_CAPTURE_HOST_ALLOWLIST` / `API_FLOW_CAPTURE_PATH_
 ### Layers
 | Layer | Responsibility |
 |-------|----------------|
-| `app/main.py` | Entry, env config, DB init, capture bootstrap, CLI launch |
-| `app/core/config.py` | Pydantic `Settings` (env + `.env`, JSON-array hinted decoding) |
-| `app/core/logging_setup.py` | Rotating file log, `APP_LOG_PATH` / `APP_LOG_LEVEL` |
-| `app/core/build_info.py` | Version/git SHA from embedded build metadata |
-| `app/models/database.py` | SQLAlchemy engine/session, `Base`, schema migrations (`ensure_sqlite_schema`), indexes |
-| `app/models/pss_models.py` | SQLAlchemy ORM models (ApiFlowEvent, BattleReplay*, PlayerMatchup*, design tables) |
-| `app/dto/api_flow_dto.py` | Captured-flow DTOs |
-| `app/services/api_flow_capture.py` | `ApiFlowCaptureManager` — spawns mitmdump with the addon, SHA-256 integrity check, trusted-binary allowlist |
-| `app/services/api_flow_runtime.py` | `ApiFlowRuntime` — queue, flush, startup sync (backfill cleaned bodies → sync replays → sync children → backfill rooms → matchup backfill + prune) |
-| `app/services/api_flow_storage.py` | `ApiFlowRepository` — CRUD, purge by TTL/size, battle replay extraction from cleaned XML, design catalog sync, matchup stats recompute |
-| `app/services/api_flow_list_service.py` | Paginated listing, H2H report data, battle detail |
-| `app/services/battle_detail_cache.py` | In-memory cache behind battle detail |
-| `app/services/api_flow_h2h.py`, `catalogo.py`, `room_item_mapping.py`, `*_inspector_resolver.py`, `text_cleaning.py` | H2H stats, design/item catalogs, room slot resolution, inspectors, payload cleaning |
-| `app/services/mitm_api_flow_addon.py` | mitmproxy addon that emits captured API flows as JSON to stdout |
-| `app/cli/cli_manager.py` | Rich menu, 9 commands |
-| `app/cli/concrete_commands.py` | Command implementations (query, reports, H2H, inspectors, capture, monitor, settings) |
-| `app/cli/cli_services.py` | Service wrappers over list service + catalog resolvers for the CLI |
-| `app/tui/app.py` | Textual app for `--tui`: dashboard (live capture state), paginated/searchable battle explorer; slow work in workers |
-| `app/tui/screens.py` | Battle detail screen (ships / rooms / crew), loaded inside the app |
-| `app/reporting/` | Excel/CSV/JSON report generators + templates |
-| `app/resources/room_item_slot_mappings.json` | Slot name resolution used by the room inspector |
-| `app/daemon_manager.py` | Background capture daemon |
+| `pss_logger/main.py` | Entry, env config, DB init, capture bootstrap, CLI launch |
+| `pss_logger/core/config.py` | Pydantic `Settings` (env + `.env`, JSON-array hinted decoding) |
+| `pss_logger/core/logging_setup.py` | Rotating file log, `APP_LOG_PATH` / `APP_LOG_LEVEL` |
+| `pss_logger/core/build_info.py` | Version/git SHA from embedded build metadata |
+| `pss_logger/models/database.py` | SQLAlchemy engine/session, `Base`, schema migrations (`ensure_sqlite_schema`), indexes |
+| `pss_logger/models/pss_models.py` | SQLAlchemy ORM models (ApiFlowEvent, BattleReplay*, PlayerMatchup*, design tables) |
+| `pss_logger/dto/api_flow_dto.py` | Captured-flow DTOs |
+| `pss_logger/services/api_flow_capture.py` | `ApiFlowCaptureManager` — spawns mitmdump with the addon, SHA-256 integrity check, trusted-binary allowlist |
+| `pss_logger/services/api_flow_runtime.py` | `ApiFlowRuntime` — queue, flush, startup sync (backfill cleaned bodies → sync replays → sync children → backfill rooms → matchup backfill + prune) |
+| `pss_logger/services/api_flow_storage.py` | `ApiFlowRepository` — CRUD, purge by TTL/size, battle replay extraction from cleaned XML, design catalog sync, matchup stats recompute |
+| `pss_logger/services/api_flow_list_service.py` | Paginated listing, H2H report data, battle detail |
+| `pss_logger/services/battle_detail_cache.py` | In-memory cache behind battle detail |
+| `pss_logger/services/api_flow_h2h.py`, `catalogo.py`, `room_item_mapping.py`, `*_inspector_resolver.py`, `text_cleaning.py` | H2H stats, design/item catalogs, room slot resolution, inspectors, payload cleaning |
+| `pss_logger/services/mitm_api_flow_addon.py` | mitmproxy addon that emits captured API flows as JSON to stdout |
+| `pss_logger/cli/cli_manager.py` | Rich menu, 9 commands |
+| `pss_logger/cli/concrete_commands.py` | Command implementations (query, reports, H2H, inspectors, capture, monitor, settings) |
+| `pss_logger/cli/cli_services.py` | Service wrappers over list service + catalog resolvers for the CLI |
+| `pss_logger/tui/app.py` | Textual app for `--tui`: dashboard (live capture state), paginated/searchable battle explorer; slow work in workers |
+| `pss_logger/tui/screens.py` | Battle detail screen (ships / rooms / crew), loaded inside the app |
+| `pss_logger/reporting/` | Excel/CSV/JSON report generators + templates |
+| `pss_logger/resources/room_item_slot_mappings.json` | Slot name resolution used by the room inspector |
+| `pss_logger/daemon_manager.py` | Background capture daemon |
 | `scripts/build.sh`, `build.ps1`, `package_portable.py` | PyInstaller build → portable ZIP |
 
 ### CLI commands (9)

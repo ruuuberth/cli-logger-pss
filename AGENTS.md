@@ -2,7 +2,7 @@
 
 **Project**: Pixel Starships battle capture & analysis CLI  
 **Stack**: Python 3.11+, mitmproxy, SQLAlchemy, Rich, PyInstaller  
-**Entry point**: `pss-native` (src/pss_logger/app/main.py)
+**Entry point**: `pss-native` (src/pss_logger/pss_logger/main.py)
 
 ---
 
@@ -19,8 +19,8 @@ cd src/pss_logger && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/python -m pytest tests/test_api_flow_capture.py
 
 # Lint (CI enforces both, from src/pss_logger/)
-.venv/bin/python -m ruff check app/ tests/
-.venv/bin/python -m ruff format --check app/ tests/
+.venv/bin/python -m ruff check pss_logger/ tests/
+.venv/bin/python -m ruff format --check pss_logger/ tests/
 
 # Run app
 .venv/bin/pss-native
@@ -51,8 +51,8 @@ cd src/pss_logger && python -m venv .venv && .venv/Scripts/pip install -e ".[dev
 .venv/Scripts/python.exe -m pytest tests/test_api_flow_capture.py
 
 # Lint
-.venv/Scripts/python.exe -m ruff check app/ tests/
-.venv/Scripts/python.exe -m ruff format --check app/ tests/
+.venv/Scripts/python.exe -m ruff check pss_logger/ tests/
+.venv/Scripts/python.exe -m ruff format --check pss_logger/ tests/
 
 # Run app
 .venv/Scripts/pss-native
@@ -88,7 +88,7 @@ main.py
 
 ```
 src/pss_logger/
-├── app/
+├── pss_logger/
 │   ├── main.py              # Entry point, build info, logging, DB init
 │   ├── cli/
 │   │   ├── cli_manager.py   # Menu + 9 command handlers
@@ -188,7 +188,7 @@ git push
 - `pythonpath = ["."]` in pyproject.toml → run from `src/pss_logger/`
 - Tests use `tmp_path` fixtures, mock `ApiFlowRepository`
 - Windows-specific mitmproxy tests marked `@pytest.mark.skipif(sys.platform != "win32")`; CI has a dedicated `pytest-windows` job so they actually run (issue #20)
-- Before a PR, run both ruff commands above — CI enforces `ruff check` and `ruff format --check` on `app/ tests/` for both OSes
+- Before a PR, run both ruff commands above — CI enforces `ruff check` and `ruff format --check` on `pss_logger/ tests/` for both OSes
 
 ---
 
